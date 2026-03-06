@@ -1,0 +1,293 @@
+First Come First Serve
+
+#include<stdio.h>
+#include<stdlib.h>
+#define max(a,b) ((a>b)? (a):(b))
+
+int main(){
+    int a=4,b=6,temp;
+    int fcfs[a][b];
+    //Insert the AT & BT
+    printf("Enter the Process, Arrival Time and Burst Time:\n");
+    for(int i=0; i<a; i++){
+        for(int j=0; j<3; j++){
+            scanf("%d",&fcfs[i][j]);
+        }
+    }
+
+    //Sort the Array by Arrival Time
+
+    for(int i=0; i<a-1; i++){
+        for(int j=0; j<a-i-1; j++){
+            if(fcfs[j][1] > fcfs[j+1][1]){
+                for(int k=0; k<3; k++){
+                    temp = fcfs[j][k];
+                    fcfs[j][k] = fcfs[j+1][k];
+                    fcfs[j+1][k] = temp;
+                }
+            }
+        }
+    }
+
+    //Calc Completion Time
+    int curr_time = 0;
+    for(int i=0; i<a; i++){
+        fcfs[i][3] = max(curr_time, fcfs[i][1]) + fcfs[i][2];
+        curr_time = fcfs[i][3];
+        //Calc TAT and WT
+        fcfs[i][4] = fcfs[i][3] - fcfs[i][1];
+        fcfs[i][5] = fcfs[i][4] - fcfs[i][2];
+    }
+
+    //Sort By Process
+     for(int i=0; i<a-1; i++){
+        for(int j=0; j<a-i-1; j++){
+            if(fcfs[j][0] > fcfs[j+1][0]){
+                for(int k=0; k<b; k++){
+                    temp = fcfs[j][k];
+                    fcfs[j][k] = fcfs[j+1][k];
+                    fcfs[j+1][k] = temp;
+                }
+            }
+        }
+    }
+
+    //Print the Reslult
+    printf("Process\tAT\tBT\tCT\tTAT\tWT\n");
+    for(int i=0; i<a; i++){
+        for(int j=0; j<b; j++){
+            printf("%d\t",fcfs[i][j]);
+        }
+        printf("\n");
+    }
+
+    //Avg TAT & WT
+
+    int sumTAT =0, sumWT=0;
+    for(int i=0; i<a; i++){
+        sumTAT += fcfs[i][4];
+        sumWT += fcfs[i][5];
+    }
+    printf("Average TAT: %2f",(float)sumTAT/a);
+    printf("Average WT: %2f",(float)sumWT/a);
+}
+
+Output:
+
+Enter the Process, Arrival Time and Burst Time:
+1 0 7
+2 8 3
+3 3 4
+4 5 6
+Process AT      BT      CT      TAT     WT
+1       0       7       7       7       0
+2       8       3       20      12      9
+3       3       4       11      8       4
+4       5       6       17      12      6
+Average TAT: 9.750000Average WT: 4.750000
+
+
+Shortest Job First
+
+#include<stdio.h>
+#include<stdlib.h>
+#define max(a,b) ((a>b)? (a):(b))
+
+int main(){
+    int a=4,b=6,temp,comp_count=0;
+    int sjf[a][b];
+    //Insert the AT & BT
+    printf("Enter the Process, Arrival Time and Burst Time:\n");
+    for(int i=0; i<a; i++){
+        for(int j=0; j<3; j++){
+            scanf("%d",&sjf[i][j]);
+        }
+    }
+
+    //Sort the Array by Arrival Time
+
+    for(int i=0; i<a-1; i++){
+        for(int j=0; j<a-i-1; j++){
+            if(sjf[j][1] > sjf[j+1][1]){
+                for(int k=0; k<3; k++){
+                    temp = sjf[j][k];
+                    sjf[j][k] = sjf[j+1][k];
+                    sjf[j+1][k] = temp;
+                }
+            }
+        }
+    }
+
+    //Calc Completion Time
+    int curr_time =0, is_comp[4] = {0};
+    while(comp_count < a){
+        int best_index = -1, min_burst = 9999;
+
+        for(int i=0; i<a; i++){
+            if(sjf[i][1] <= curr_time && is_comp[i] == 0){
+                if(sjf[i][2] < min_burst) {
+            min_burst = sjf[i][2];
+            best_index = i;
+        }
+    }
+}
+
+if(best_index != -1){
+    curr_time += sjf[best_index][2];
+            sjf[best_index][3] = curr_time;
+
+            sjf[best_index][4] = sjf[best_index][3] - sjf[best_index][1];
+            sjf[best_index][5] = sjf[best_index][4] - sjf[best_index][2];
+        is_comp[best_index] = 1;
+        comp_count++;
+    }
+    else{
+        curr_time++;
+    }
+}
+
+printf("Process\tAT\tBT\tCT\tTAT\tWT\n");
+    for(int i=0; i<a; i++){
+        for(int j=0; j<b; j++){
+            printf("%d\t",sjf[i][j]);
+        }
+        printf("\n");
+    }
+
+//Avg TAT & WT
+
+    int sumTAT =0, sumWT=0;
+    for(int i=0; i<a; i++){
+        sumTAT += sjf[i][4];
+        sumWT += sjf[i][5];
+    }
+    printf("Average TAT: %2f",(float)sumTAT/a);
+    printf("Average WT: %2f",(float)sumWT/a);
+}
+
+Output:
+
+Enter the Process, Arrival Time and Burst Time:
+1 0 7
+2 8 3
+3 3 4
+4 5 6
+Process AT      BT      CT      TAT     WT
+1       0       7       7       7       0
+3       3       4       11      8       4
+4       5       6       20      15      9
+2       8       3       14      6       3
+Average TAT: 9.000000Average WT: 4.000000
+
+Shortest Remaining Time First
+
+#include <stdio.h>
+
+int main() {
+  int n, completed = 0, curr_time = 0, pid[10], at[10], bt[10], remt[10],
+         ct[10], tat[10], wt[10], st[10], rt[10], i, j;
+  double tat_sum = 0, wt_sum = 0;
+
+  printf("Enter no. of processes: ");
+  scanf("%d", &n);
+
+  for (i = 0; i < n; i++) {
+    pid[i] = i + 1;
+
+    printf("Enter arrival time for process[%d]: ", i + 1);
+    scanf("%d", &at[i]);
+
+    printf("Enter burst time for process[%d]: ", i + 1);
+    scanf("%d", &bt[i]);
+    remt[i] = bt[i]; // initialising remaining time
+  }
+
+  // running a while loop for each time interval
+  // until all the processes have completed
+  while (completed != n) {
+
+    int min = 99999999, // to set the lowest remaining time
+        s = -1;         // index of the process with the shortest remaining time
+
+    for (i = 0; i < n; i++) {
+      // 1. AT is now or before current time
+      // 2. process has some remaining time
+      // 3. least remaining time
+      if (at[i] <= curr_time && remt[i] > 0 && remt[i] < min) {
+        min = remt[i];
+        s = i;
+      }
+    }
+
+    // CPU idle time
+    if (s == -1) {
+      curr_time++;
+      continue;
+    }
+
+    // if the process is in the CPU for the first time
+    if (remt[s] == bt[s])
+      st[s] = curr_time;
+
+    // decrement the remaining time of the process
+    remt[s]--;
+
+    // if the process has completed
+    if (remt[s] == 0) {
+      // CT
+      ct[s] = curr_time + 1;
+
+      // TAT
+      tat[s] = ct[s] - at[s];
+      tat_sum += tat[s];
+
+      // WT
+      wt[s] = tat[s] - bt[s];
+      wt_sum += wt[s];
+
+      // RT
+      rt[s] = st[s] - at[s];
+
+      // increment the completed processes count
+      completed++;
+    }
+    curr_time++;
+  }
+
+  // header row
+  printf("\nP\tAT\tBT\tCT\tTAT\tWT\tRT\n\n");
+
+  // sorted by PID
+  for (j = 1; j < n + 1; j++) {
+    for (i = 0; i < n; i++) {
+      if (pid[i] == j)
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\t%d\n", pid[i], at[i], bt[i], ct[i],
+               tat[i], wt[i], rt[i]);
+    }
+  }
+
+  printf("\nAverage TAT: %.2f\n", (tat_sum / n));
+  printf("Average WT: %.2f\n", (wt_sum / n));
+}
+
+Output:
+
+Enter no. of processes: 4
+Enter arrival time for process[1]:  0
+Enter burst time for process[1]: 8
+Enter arrival time for process[2]: 1
+Enter burst time for process[2]: 4
+Enter arrival time for process[3]: 2
+Enter burst time for process[3]: 9
+Enter arrival time for process[4]: 3
+Enter burst time for process[4]: 5
+
+P       AT      BT      CT      TAT     WT      RT
+
+P1      0       8       17      17      9       0
+P2      1       4       5       4       0       0
+P3      2       9       26      24      15      15
+P4      3       5       10      7       2       2
+
+Average TAT: 13.00
+Average WT: 6.50
